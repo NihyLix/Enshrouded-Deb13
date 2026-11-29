@@ -31,7 +31,7 @@ Si la session est déjà ouverte en root, utiliser `bash ./install-enshrouded.sh
 
 1. Vérifie les droits root, la version de Debian et l’architecture. Si une dépendance manque, actualise les index APT et installe les paquets Debian `docker.io`, `docker-cli`, `docker-compose`, `python3`, `tzdata`, `logrotate`, `unattended-upgrades` et `reboot-notifier`.
 2. Active et démarre Docker, puis vérifie la disponibilité de `docker compose`.
-3. Crée le répertoire de données et, au premier lancement, le fichier `server.env`. Il génère un mot de passe aléatoire de 24 caractères hexadécimaux pour le rôle joueur `Friend`.
+3. Crée le répertoire de données et, au premier lancement, le fichier `server.env`. Il génère un mot de passe aléatoire de 24 caractères hexadécimaux pour le rôle joueur `Friend`. Il génère également un mot de passe distinct de 32 caractères hexadécimaux pour `Admin`.
 4. Écrit et valide la configuration Compose, installe la commande `enshrouded-admin`, configure APT et la rotation du journal, puis active les quatre minuteurs systemd.
 5. Démarre le service Compose `game`. Le premier lancement nécessite le téléchargement de l’image et des fichiers du jeu. Une fois le conteneur lancé, le script attend jusqu’à environ 30 minutes que le serveur réponde à une requête Steam sur UDP/15637.
 
@@ -62,6 +62,18 @@ Modifier **`/srv/enshrouded/server.env`**. Ce fichier contient les paramètres c
 | `SERVER_ROLE_0_CAN_ACCESS_INVENTORIES` | `true` | Autorise l’accès aux inventaires |
 | `SERVER_ROLE_0_CAN_EDIT_BASE`, `SERVER_ROLE_0_CAN_EXTEND_BASE` | `true` | Autorisent la modification et l’extension des bases |
 | `SERVER_ROLE_0_CAN_KICK_BAN` | `false` | Le rôle ne peut pas expulser ou bannir de joueurs |
+
+### Rejoindre comme administrateur
+
+Sur la VM, afficher le mot de passe administrateur avec un compte autorisé :
+
+```bash
+sudo cat /srv/enshrouded/admin.password
+```
+
+Saisir ce mot de passe en rejoignant la partie pour obtenir le rôle `Admin`. Il autorise l’accès aux coffres, les modifications du monde et des bases, l’extension des bases ainsi que l’expulsion et le bannissement de joueurs. Aucune place n’est réservée. Toute personne qui possède ce mot de passe bénéficie de ces droits.
+
+Pour ajouter ce rôle à une installation existante, transférer le script à jour et relancer `sudo bash ./install-enshrouded.sh`. Docker peut déconnecter les joueurs lors de la recréation du conteneur. Le mot de passe est généré à la première installation de cette version et réutilisé aux exécutions suivantes. Si tu avais déjà défini manuellement un groupe nommé `Admin`, les paramètres administrateur du script s’appliquent à ce groupe.
 
 ### Accès invité sans mot de passe
 
@@ -133,6 +145,8 @@ La sonde santé utilise le protocole Steam **A2S_INFO** avec prise en charge du 
 |---|---|
 | `/srv/enshrouded/game/` | Données persistantes montées dans `/opt/enshrouded` du conteneur, dont les fichiers serveur et le monde |
 | `/srv/enshrouded/server.env` | Paramètres locaux et mot de passe joueur |
+| `/srv/enshrouded/admin.password` | Mot de passe administrateur persistant, accessible à root (0600). À inclure dans la sauvegarde privée de la VM. |
+| `/srv/enshrouded/admin.env` | Configuration du rôle administrateur, reconstruite à partir du mot de passe persistant |
 | `/srv/enshrouded/guest.env` | Paramètres du rôle invité, régénérés à chaque installation |
 | `/srv/enshrouded/compose.yaml` | Définition du conteneur, port, montage, arrêt et journaux |
 | `/usr/local/sbin/enshrouded-admin` | Copie installée du script, appelée par systemd |
