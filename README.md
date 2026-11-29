@@ -46,7 +46,7 @@ Si la session est déjà ouverte en root, utiliser `bash ./install-enshrouded.sh
    ```
 
 2. Depuis un poste du LAN, ouvrir **Rejoindre** dans Enshrouded et rechercher le nom affiché, par défaut **Enshrouded Homelab**. Pour utiliser les favoris du navigateur de serveurs Steam, ajouter l’adresse de la VM avec le port `15637`, par exemple `192.168.1.50:15637`.
-3. Rejoindre le serveur avec le mot de passe du rôle `Friend`. Pour un accès depuis Internet, configurer sur le pare-feu la redirection et l’autorisation de **UDP/15637** vers la VM. Le script publie ce port sur la VM. Les règles du pare-feu amont restent à configurer par l’administrateur.
+3. Laisser le mot de passe vide pour rejoindre en tant que `Guest`, ou saisir le mot de passe `Friend` pour rejoindre en tant qu’ami. Pour un accès depuis Internet, configurer sur le pare-feu la redirection et l’autorisation de **UDP/15637** vers la VM. Le script publie ce port sur la VM. Les règles du pare-feu amont restent à configurer par l’administrateur.
 
 ## 3. Configurer le serveur
 
@@ -62,6 +62,14 @@ Modifier **`/srv/enshrouded/server.env`**. Ce fichier contient les paramètres c
 | `SERVER_ROLE_0_CAN_ACCESS_INVENTORIES` | `true` | Autorise l’accès aux inventaires |
 | `SERVER_ROLE_0_CAN_EDIT_BASE`, `SERVER_ROLE_0_CAN_EXTEND_BASE` | `true` | Autorisent la modification et l’extension des bases |
 | `SERVER_ROLE_0_CAN_KICK_BAN` | `false` | Le rôle ne peut pas expulser ou bannir de joueurs |
+
+### Accès invité sans mot de passe
+
+Toute personne pouvant joindre le serveur peut entrer en laissant le mot de passe vide. Le rôle `Guest` permet de jouer et de modifier le monde hors des bases. Il interdit l’accès aux coffres des bases, la modification ou l’extension des bases et l’expulsion ou le bannissement de joueurs. Aucune place n’est réservée à ce rôle.
+
+Sur une installation existante, relancer le script mis à jour en root. Il conserve `server.env`, le monde et le mot de passe `Friend`. Il génère `/srv/enshrouded/guest.env` et applique la configuration via Docker Compose. Cette opération peut déconnecter les joueurs. Si un rôle nommé `Guest` figure déjà dans `server.env`, les paramètres invités gérés par le script ont priorité pour ce rôle.
+
+Pour vérifier le résultat dans le jeu, rejoindre une première fois sans mot de passe et essayer d’ouvrir un coffre de base. L’accès doit être refusé. Se reconnecter avec le mot de passe `Friend` pour vérifier que le même coffre est accessible.
 
 ### Passer à 6 ou 10 joueurs
 
@@ -125,6 +133,7 @@ La sonde santé utilise le protocole Steam **A2S_INFO** avec prise en charge du 
 |---|---|
 | `/srv/enshrouded/game/` | Données persistantes montées dans `/opt/enshrouded` du conteneur, dont les fichiers serveur et le monde |
 | `/srv/enshrouded/server.env` | Paramètres locaux et mot de passe joueur |
+| `/srv/enshrouded/guest.env` | Paramètres du rôle invité, régénérés à chaque installation |
 | `/srv/enshrouded/compose.yaml` | Définition du conteneur, port, montage, arrêt et journaux |
 | `/usr/local/sbin/enshrouded-admin` | Copie installée du script, appelée par systemd |
 | `/etc/systemd/system/enshrouded-*.{service,timer}` | Services et minuteurs des quatre tâches de l’hôte |
