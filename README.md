@@ -89,6 +89,86 @@ Dans `/srv/enshrouded/server.env`, remplacer la ligne `SERVER_SLOT_COUNT=4` par 
 
 Pour appliquer une modification immédiatement, prévenir les joueurs puis exécuter `enshrouded-admin maintenance`. La recréation du conteneur recharge le fichier. Les modifications seront également prises en compte lors de la prochaine maintenance de 02 h 34.
 
+### Personnaliser le gameplay
+
+Sur la VM, ouvrir `sudoedit /srv/enshrouded/server.env`. Choisir un profil avec `SERVER_GS_PRESET` ou utiliser `Custom` et ajouter une ligne par réglage souhaité. Exemple pour doubler l’endurance et fixer la nuit à 10 minutes :
+
+```ini
+SERVER_GS_PRESET=Custom
+SERVER_GS_PLAYER_STAMINA_FACTOR=2
+SERVER_GS_NIGHT_TIME_DURATION=600000000000
+```
+
+Enregistrer puis attendre la maintenance de **02 h 34**, ou appliquer immédiatement avec `sudo /usr/local/sbin/enshrouded-admin maintenance`. Cette commande déconnecte les joueurs présents.
+
+Les tableaux donnent les valeurs du profil standard et les bornes incluses documentées pour le serveur **1.0.0.0**. Respecter les majuscules des options et utiliser un point pour les décimales. Pour les multiplicateurs, `1` représente 100 %. Saisir les durées en nanosecondes entières (`1 minute = 60000000000`).
+
+#### Difficulté
+
+| Variable dans `server.env` | Défaut | Valeurs possibles | Effet en jeu |
+|---|---|---|---|
+| `SERVER_GS_PRESET` | `Default` | `Default`, `Relaxed`, `Hard`, `Survival`, `Custom` | Profil de difficulté. Choisir Custom pour régler les options individuellement. |
+
+#### Personnage et survie
+
+| Variable dans `server.env` | Défaut | Valeurs possibles | Effet en jeu |
+|---|---|---|---|
+| `SERVER_GS_PLAYER_HEALTH_FACTOR` | `1` | `0.25` à `4` | Santé maximale. |
+| `SERVER_GS_PLAYER_MANA_FACTOR` | `1` | `0.25` à `4` | Mana maximal. |
+| `SERVER_GS_PLAYER_STAMINA_FACTOR` | `1` | `0.25` à `4` | Endurance maximale. |
+| `SERVER_GS_PLAYER_BODY_HEAT_FACTOR` | `1` | `0.5` à `2` | Réserve de chaleur avant l’hypothermie. Les repères du jeu sont 0.5, 1, 1.5 et 2. |
+| `SERVER_GS_PLAYER_DIVING_TIME_FACTOR` | `1` | `0.5` à `2` | Réserve d’oxygène en plongée. |
+| `SERVER_GS_ENABLE_DURABILITY` | `true` | `true`, `false` | Active l’usure des armes. |
+| `SERVER_GS_ENABLE_STARVING_DEBUFF` | `false` | `true`, `false` | Active la famine et la perte de santé associée. |
+| `SERVER_GS_FOOD_BUFF_DURATION_FACTOR` | `1` | `0.5` à `2` | Durée des bonus alimentaires. |
+| `SERVER_GS_FROM_HUNGER_TO_STARVING` | `600000000000` | `300000000000` à `1200000000000` | Délai entre faim et famine, de 5 à 20 min (10 min par défaut). |
+| `SERVER_GS_TOMBSTONE_MODE` | `AddBackpackMaterials` | `AddBackpackMaterials`, `Everything`, `NoTombstone` | À la mort, déposer les matériaux du sac, déposer tout le contenu concerné, ou garder les objets sans tombe, respectivement. |
+
+#### Monde, Brume et exploration
+
+| Variable dans `server.env` | Défaut | Valeurs possibles | Effet en jeu |
+|---|---|---|---|
+| `SERVER_GS_SHROUD_TIME_FACTOR` | `1` | `0.5` à `2` | Durée de survie dans la Brume. |
+| `SERVER_GS_FLAME_LEVEL_FOG_REMOVAL` | `11` | Entier de `0` à `20` | Niveau de Flamme requis pour poser des autels dans la Brume. |
+| `SERVER_GS_ENABLE_GLIDER_TURBULENCES` | `true` | `true`, `false` | Active les turbulences en planeur. |
+| `SERVER_GS_WEATHER_FREQUENCY` | `Normal` | `Disabled`, `Rare`, `Normal`, `Often` | Fréquence des phénomènes météo. |
+| `SERVER_GS_DAY_TIME_DURATION` | `1800000000000` | `120000000000` à `3600000000000` | Durée du jour, de 2 à 60 min (30 min par défaut). |
+| `SERVER_GS_NIGHT_TIME_DURATION` | `720000000000` | `120000000000` à `3600000000000` | Durée de la nuit, de 2 à 60 min (12 min par défaut). |
+| `SERVER_GS_FISHING_DIFFICULTY` | `Normal` | `VeryEasy`, `Easy`, `Normal`, `Hard`, `VeryHard` | Résistance des poissons pendant la pêche. |
+| `SERVER_GS_TAMING_STARTLE_REPERCUSSION` | `LoseSomeProgress` | `KeepProgress`, `LoseSomeProgress`, `LoseAllProgress` | Si un animal prend peur pendant l’apprivoisement, conserver la progression, en perdre une partie ou tout perdre, respectivement. |
+
+#### Ressources, artisanat et expérience
+
+| Variable dans `server.env` | Défaut | Valeurs possibles | Effet en jeu |
+|---|---|---|---|
+| `SERVER_GS_MINING_DAMAGE_FACTOR` | `1` | `0.5` à `2` | Dégâts de minage par coup, qui influencent le terrain creusé et les ressources extraites. |
+| `SERVER_GS_PLANT_GROWTH_SPEED_FACTOR` | `1` | `0.25` à `2` | Vitesse de croissance des plantes. |
+| `SERVER_GS_RESOURCE_DROP_STACK_AMOUNT_FACTOR` | `1` | `0.25` à `2` | Quantité de matériaux par pile de butin. |
+| `SERVER_GS_FACTORY_PRODUCTION_SPEED_FACTOR` | `1` | `0.25` à `2` | Vitesse de production des ateliers. |
+| `SERVER_GS_PERK_UPGRADE_RECYCLING_FACTOR` | `0.5` | `0` à `1` | Part des runes récupérée au recyclage d’une arme améliorée. |
+| `SERVER_GS_PERK_COST_FACTOR` | `1` | `0.25` à `2` | Coût en runes des améliorations d’armes. |
+| `SERVER_GS_EXPERIENCE_COMBAT_FACTOR` | `1` | `0.25` à `2` | Expérience gagnée en combat. |
+| `SERVER_GS_EXPERIENCE_MINING_FACTOR` | `1` | `0` à `2` | Expérience gagnée par le minage. La valeur 0 désactive ce gain. |
+| `SERVER_GS_EXPERIENCE_EXPLORATION_QUESTS_FACTOR` | `1` | `0.25` à `2` | Expérience gagnée par l’exploration et les quêtes. |
+
+#### Ennemis et boss
+
+| Variable dans `server.env` | Défaut | Valeurs possibles | Effet en jeu |
+|---|---|---|---|
+| `SERVER_GS_RANDOM_SPAWNER_AMOUNT` | `Normal` | `Few`, `Normal`, `Automatic`, `Many`, `Extreme` | Quantité d’ennemis présents dans le monde. |
+| `SERVER_GS_AGGRO_POOL_AMOUNT` | `Normal` | `Few`, `Normal`, `Many`, `Extreme` | Nombre d’ennemis pouvant attaquer simultanément. |
+| `SERVER_GS_ENEMY_DAMAGE_FACTOR` | `1` | `0.25` à `5` | Dégâts infligés par les ennemis ordinaires. |
+| `SERVER_GS_ENEMY_HEALTH_FACTOR` | `1` | `0.25` à `4` | Santé des ennemis ordinaires. |
+| `SERVER_GS_ENEMY_STAMINA_FACTOR` | `1` | `0.5` à `2` | Endurance des ennemis ordinaires. Une valeur élevée les rend plus difficiles à étourdir. |
+| `SERVER_GS_ENEMY_PERCEPTION_RANGE_FACTOR` | `1` | `0.5` à `2` | Portée de détection visuelle et auditive des ennemis ordinaires. |
+| `SERVER_GS_THREAT_BONUS` | `1` | `0.25` à `4` | Fréquence des attaques des ennemis ordinaires. |
+| `SERVER_GS_PACIFY_ALL_ENEMIES` | `false` | `true`, `false` | Les ennemis ordinaires attendent d’être attaqués avant de riposter. Les boss restent agressifs. |
+| `SERVER_GS_BOSS_DAMAGE_FACTOR` | `1` | `0.2` à `5` | Dégâts des attaques des boss. |
+| `SERVER_GS_BOSS_HEALTH_FACTOR` | `1` | `0.2` à `5` | Santé des boss. |
+| `SERVER_GS_CURSE_MODIFIER` | `Normal` | `Easy`, `Normal`, `Hard` | Risque de malédiction. Easy le désactive, Hard double la probabilité par rapport à Normal. |
+
+Références : [variables de gameplay de l’image Docker](https://github.com/mornedhels/enshrouded-server/blob/main/docs/SERVER_DIFFICULTY.md) et [guide des réglages de Keen Games](https://enshrouded.zendesk.com/hc/en-us/articles/20453241249821-Server-Gameplay-Settings).
+
 ## 4. Comprendre les tâches quotidiennes
 
 | Heure de Paris | Tâche | Actions et conséquences |
