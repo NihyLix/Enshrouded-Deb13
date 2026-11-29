@@ -173,8 +173,39 @@ services:
         max-size: "10m"
         max-file: "5"
 YAML
+    # Lire les rôles après interprétation du fichier env par Compose (guillemets inclus).
+    local guest_index
+    guest_index=$(docker compose -p enshrouded -f "$base/compose.yaml.new" config --format json |
+        python3 -c '
+import json, re, sys
+env = json.load(sys.stdin)["services"]["game"]["environment"]
+used = set()
+for key, value in env.items():
+    match = re.fullmatch(r"SERVER_ROLE_([0-9]+)_(.+)", key)
+    if match:
+        index = int(match[1])
+        used.add(index)
+        if match[2] == "NAME" and value == "Guest":
+            print(index)
+            break
+else:
+    print(next(i for i in range(len(used) + 1) if i not in used))
+')
+    # Le second fichier env surcharge uniquement le rôle Guest géré par le script.
+    cat > "$base/guest.env.new" <<ENV
+SERVER_ROLE_${guest_index}_NAME=Guest
+SERVER_ROLE_${guest_index}_PASSWORD=
+SERVER_ROLE_${guest_index}_CAN_EDIT_WORLD=true
+SERVER_ROLE_${guest_index}_CAN_KICK_BAN=false
+SERVER_ROLE_${guest_index}_CAN_ACCESS_INVENTORIES=false
+SERVER_ROLE_${guest_index}_CAN_EDIT_BASE=false
+SERVER_ROLE_${guest_index}_CAN_EXTEND_BASE=false
+SERVER_ROLE_${guest_index}_RESERVED_SLOTS=0
+ENV
+    mv -T "$base/guest.env.new" "$base/guest.env"
+    sed -i 's/env_file: server.env/env_file: [server.env, guest.env]/' "$base/compose.yaml.new"
+    docker compose -p enshrouded -f "$base/compose.yaml.new" config --quiet
     mv -T "$base/compose.yaml.new" "$base/compose.yaml"
-    compose config --quiet
     if ! cmp -s "$0" "$manager"; then
         install -m 0755 "$0" "$manager.new"
         mv -T "$manager.new" "$manager"
