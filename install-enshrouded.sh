@@ -174,23 +174,50 @@ services:
         max-file: "5"
 YAML
     # Lire les rôles après interprétation du fichier env par Compose (guillemets inclus).
-    local guest_index
-    guest_index=$(docker compose -p enshrouded -f "$base/compose.yaml.new" config --format json |
+    local role_indices guest_index admin_index admin_password
+    role_indices=$(docker compose -p enshrouded -f "$base/compose.yaml.new" config --format json |
         python3 -c '
 import json, re, sys
 env = json.load(sys.stdin)["services"]["game"]["environment"]
 used = set()
+roles = {}
 for key, value in env.items():
     match = re.fullmatch(r"SERVER_ROLE_([0-9]+)_(.+)", key)
     if match:
         index = int(match[1])
         used.add(index)
-        if match[2] == "NAME" and value == "Guest":
-            print(index)
-            break
-else:
-    print(next(i for i in range(len(used) + 1) if i not in used))
+        if match[2] == "NAME":
+            roles[value] = index
+
+for name in ("Guest", "Admin"):
+    if name not in roles:
+        roles[name] = next(i for i in range(len(used) + 1) if i not in used)
+        used.add(roles[name])
+print(roles["Guest"], roles["Admin"])
 ')
+    read -r guest_index admin_index <<< "$role_indices"
+    if [[ ! -e $base/admin.password ]]; then
+        od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > "$base/admin.password.new"
+        printf '\n' >> "$base/admin.password.new"
+        mv -T "$base/admin.password.new" "$base/admin.password"
+    fi
+    chmod 0600 "$base/admin.password"
+    admin_password=$(<"$base/admin.password")
+    if [[ ! $admin_password =~ ^[[:xdigit:]]{32}$ ]]; then
+        log "Format invalide dans $base/admin.password (32 caractères hexadécimaux attendus)"
+        return 1
+    fi
+    cat > "$base/admin.env.new" <<ENV
+SERVER_ROLE_${admin_index}_NAME=Admin
+SERVER_ROLE_${admin_index}_PASSWORD=$admin_password
+SERVER_ROLE_${admin_index}_CAN_EDIT_WORLD=true
+SERVER_ROLE_${admin_index}_CAN_KICK_BAN=true
+SERVER_ROLE_${admin_index}_CAN_ACCESS_INVENTORIES=true
+SERVER_ROLE_${admin_index}_CAN_EDIT_BASE=true
+SERVER_ROLE_${admin_index}_CAN_EXTEND_BASE=true
+SERVER_ROLE_${admin_index}_RESERVED_SLOTS=0
+ENV
+    mv -T "$base/admin.env.new" "$base/admin.env"
     # Le second fichier env surcharge uniquement le rôle Guest géré par le script.
     cat > "$base/guest.env.new" <<ENV
 SERVER_ROLE_${guest_index}_NAME=Guest
@@ -203,7 +230,7 @@ SERVER_ROLE_${guest_index}_CAN_EXTEND_BASE=false
 SERVER_ROLE_${guest_index}_RESERVED_SLOTS=0
 ENV
     mv -T "$base/guest.env.new" "$base/guest.env"
-    sed -i 's/env_file: server.env/env_file: [server.env, guest.env]/' "$base/compose.yaml.new"
+    sed -i 's/env_file: server.env/env_file: [server.env, guest.env, admin.env]/' "$base/compose.yaml.new"
     docker compose -p enshrouded -f "$base/compose.yaml.new" config --quiet
     mv -T "$base/compose.yaml.new" "$base/compose.yaml"
     if ! cmp -s "$0" "$manager"; then
