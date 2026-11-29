@@ -63,6 +63,10 @@ Modifier **`/srv/enshrouded/server.env`**. Ce fichier contient les paramètres c
 | `SERVER_ROLE_0_CAN_EDIT_BASE`, `SERVER_ROLE_0_CAN_EXTEND_BASE` | `true` | Autorisent la modification et l’extension des bases |
 | `SERVER_ROLE_0_CAN_KICK_BAN` | `false` | Le rôle ne peut pas expulser ou bannir de joueurs |
 
+### Passer à 6 ou 10 joueurs
+
+Dans `/srv/enshrouded/server.env`, remplacer la ligne `SERVER_SLOT_COUNT=4` par `SERVER_SLOT_COUNT=6` pour six places ou `SERVER_SLOT_COUNT=10` pour dix places.
+
 Pour appliquer une modification immédiatement, prévenir les joueurs puis exécuter `enshrouded-admin maintenance`. La recréation du conteneur recharge le fichier. Les modifications seront également prises en compte lors de la prochaine maintenance de 02 h 34.
 
 ## 4. Comprendre les tâches quotidiennes
